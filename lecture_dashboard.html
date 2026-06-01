@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Lecturer Dashboard</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#addTimetableModal">
+            <i class="bi bi-plus-circle me-1"></i> Add Class
+        </button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5>My Schedule</h5>
+    </div>
+    <div class="card-body">
+        {% if timetables %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Batch</th>
+                        <th>Subject</th>
+                        <th>Room</th>
+                        <th>Time</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in timetables %}
+                    <tr>
+                        <td>{{ entry.day }}</td>
+                        <td>{{ entry.batch }}</td>
+                        <td>{{ entry.subject }}</td>
+                        <td>{{ entry.room }}</td>
+                        <td>{{ entry.time }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary edit-timetable" 
+                                    data-id="{{ entry.id }}"
+                                    data-day="{{ entry.day }}"
+                                    data-batch="{{ entry.batch }}"
+                                    data-subject="{{ entry.subject }}"
+                                    data-lecture="{{ entry.lecture }}"
+                                    data-room="{{ entry.room }}"
+                                    data-time="{{ entry.time }}">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger delete-timetable" data-id="{{ entry.id }}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            You don't have any scheduled classes yet.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Add Timetable Modal -->
+<div class="modal fade" id="addTimetableModal" tabindex="-1" aria-labelledby="addTimetableModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addTimetableModalLabel">Add Class to Schedule</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('lecture_add_timetable') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="day" class="form-label">Day</label>
+                        <select class="form-select" id="day" name="day" required>
+                            <option value="">Select Day</option>
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                            <option value="Friday">Friday</option>
+                            <option value="Saturday">Saturday</option>
+                            <option value="Sunday">Sunday</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="batch" class="form-label">Batch</label>
+                        <input type="text" class="form-control" id="batch" name="batch" placeholder="e.g., B1, B2" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="subject" class="form-label">Subject</label>
+                        <input type="text" class="form-control" id="subject" name="subject" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="room" class="form-label">Room</label>
+                        <input type="text" class="form-control" id="room" name="room" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="time" class="form-label">Time</label>
+                        <input type="text" class="form-control" id="time" name="time" placeholder="e.g., 9:00 AM - 10:30 AM" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Add Class</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Timetable Modal -->
+<div class="modal fade" id="editTimetableModal" tabindex="-1" aria-labelledby="editTimetableModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editTimetableModalLabel">Edit Class</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editTimetableForm" method="POST">
+                <input type="hidden" name="id" id="editTimetableId">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="editDay" class="form-label">Day</label>
+                        <select class="form-select" id="editDay" name="day" required>
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                            <option value="Friday">Friday</option>
+                            <option value="Saturday">Saturday</option>
+                            <option value="Sunday">Sunday</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editBatch" class="form-label">Batch</label>
+                        <input type="text" class="form-control" id="editBatch" name="batch" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editSubject" class="form-label">Subject</label>
+                        <input type="text" class="form-control" id="editSubject" name="subject" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editRoom" class="form-label">Room</label>
+                        <input type="text" class="form-control" id="editRoom" name="room" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editTime" class="form-label">Time</label>
+                        <input type="text" class="form-control" id="editTime" name="time" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Edit Timetable Modal Setup
+    document.querySelectorAll('.edit-timetable').forEach(button => {
+        button.addEventListener('click', function() {
+            const id = this.getAttribute('data-id');
+            const day = this.getAttribute('data-day');
+            const batch = this.getAttribute('data-batch');
+            const subject = this.getAttribute('data-subject');
+            const room = this.getAttribute('data-room');
+            const time = this.getAttribute('data-time');
+            
+            document.getElementById('editTimetableId').value = id;
+            document.getElementById('editDay').value = day;
+            document.getElementById('editBatch').value = batch;
+            document.getElementById('editSubject').value = subject;
+            document.getElementById('editRoom').value = room;
+            document.getElementById('editTime').value = time;
+            
+            const form = document.getElementById('editTimetableForm');
+            form.action = `/lecture_edit_timetable/${id}`;
+            
+            const modal = new bootstrap.Modal(document.getElementById('editTimetableModal'));
+            modal.show();
+        });
+    });
+
+    // Delete Timetable Entry
+    document.querySelectorAll('.delete-timetable').forEach(button => {
+        button.addEventListener('click', function() {
+            if (confirm('Are you sure you want to delete this class?')) {
+                const id = this.getAttribute('data-id');
+                
+                fetch(`/lecture_delete_timetable/${id}`, {
+                    method: 'POST'
+                })
+                .then(response => {
+                    if (response.redirected) {
+                        window.location.href = response.url;
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}

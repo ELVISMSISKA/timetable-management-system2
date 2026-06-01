@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow">
+            <div class="card-body p-5">
+                <h2 class="card-title text-center mb-4">User Registration</h2>
+                <form method="POST" action="{{ url_for('register') }}">
+                    <!-- Username -->
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" class="form-control" id="username" name="username" required>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+
+                    <!-- Role Selection (Dropdown) -->
+                    <div class="mb-3">
+                        <label for="role" class="form-label">Role</label>
+                        <select class="form-select" id="role" name="role" required>
+                            <option value="" disabled selected>Select your role</option>
+                            <option value="student">Student</option>
+                            <option value="lecturer">Lecturer</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+
+                    <!-- School Number (Conditional - Only for Students) -->
+                    <div class="mb-3" id="schoolNumberField">
+                        <label for="school_number" class="form-label">School Number</label>
+                        <input type="text" class="form-control" id="school_number" name="school_number">
+                        <small class="text-muted">Required for students</small>
+                    </div>
+
+                    <!-- Batch Number (Conditional - Only for Students) -->
+                    <div class="mb-3" id="batchField">
+                        <label for="batch" class="form-label">Batch Number</label>
+                        <input type="text" class="form-control" id="batch" name="batch" placeholder="e.g., B1, B2, A1">
+                        <small class="text-muted">Required for students</small>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Register</button>
+                    </div>
+                </form>
+
+                <!-- Login Link -->
+                <div class="text-center mt-3">
+                    <p>Already have an account? <a href="{{ url_for('login') }}">Login here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript to show/hide School Number based on role -->
+<script>
+    document.getElementById('role').addEventListener('change', function() {
+        const schoolNumberField = document.getElementById('schoolNumberField');
+        const batchField = document.getElementById('batchField');
+        if (this.value === 'student') {
+            schoolNumberField.style.display = 'block';
+            batchField.style.display = 'block';
+            document.getElementById('school_number').setAttribute('required', '');
+            document.getElementById('batch').setAttribute('required', '');
+        } else {
+            schoolNumberField.style.display = 'none';
+            batchField.style.display = 'none';
+            document.getElementById('school_number').removeAttribute('required');
+            document.getElementById('batch').removeAttribute('required');
+        }
+    });
+</script>
+{% endblock %}
